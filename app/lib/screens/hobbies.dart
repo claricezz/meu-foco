@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import '../widgets/mf_alert.dart';
 
 const hobbyKinds = ['Leitura', 'Música', 'Movimento', 'Criativo', 'Pessoas'];
 
@@ -66,7 +69,7 @@ class _HobbiesScreenState extends State<HobbiesScreen> {
                       subtitle: Text('Próximo passo: ${h.nextStep ?? '—'}'),
                       trailing: IconButton(
                         tooltip: 'Editar ${h.name}',
-                        icon: const Icon(Icons.edit_outlined, color: MF.moss),
+                        icon: const Icon(FA.edit, color: MF.moss),
                         onPressed: () => _openSheet(h),
                       ),
                     ),
@@ -107,17 +110,13 @@ class _HobbySheetState extends State<_HobbySheet> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Excluir hobby?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmMF(
+      context,
+      title: 'Excluir hobby?',
+      message: 'Ele deixa de aparecer na pausa consciente.',
+      confirmLabel: 'Excluir hobby',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await Repo.i.deleteHobby(widget.hobby!.id!);
     if (mounted) Navigator.pop(context, true);
   }

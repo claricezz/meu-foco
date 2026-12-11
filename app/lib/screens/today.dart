@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../fa_icons.dart';
 import 'package:intl/intl.dart';
 
 import '../models.dart';
@@ -6,6 +8,7 @@ import '../repo.dart';
 import '../theme.dart';
 import 'focus_run.dart';
 import 'pause.dart';
+import 'profile.dart';
 import 'task_form.dart';
 import 'usage_detail.dart';
 
@@ -18,6 +21,8 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   Area _area = Area.academico;
   late Future<_TodayData> _future = _load();
+  /// Marcações feitas na tela, mostradas na hora enquanto o banco salva.
+  final Map<String, bool> _doneNow = {};
 
   Future<_TodayData> _load() async {
     final now = DateTime.now();
@@ -26,10 +31,26 @@ class _TodayScreenState extends State<TodayScreen> {
       Repo.i.settings(),
       Repo.i.usage(lastDays: 7),
     ]);
+    _doneNow.clear(); // dados novos do banco já trazem as marcações
     return _TodayData(results[0] as List<Task>, results[1] as Settings, results[2] as List<UsageDay>);
   }
 
   void _reload() => setState(() => _future = _load());
+
+  bool _isDone(Task t) => _doneNow[t.id] ?? t.done;
+
+  Future<void> _toggle(Task t) async {
+    final v = !_isDone(t);
+    setState(() => _doneNow[t.id!] = v);
+    try {
+      await Repo.i.setTaskDone(t.id!, v);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _doneNow.remove(t.id));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Não deu para salvar. Confira sua conexão.')));
+    }
+  }
 
   Future<void> _openTask([Task? t]) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => TaskForm(task: t)));
@@ -45,7 +66,7 @@ class _TodayScreenState extends State<TodayScreen> {
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         final d = snap.data!;
         final areaTasks = d.tasks.where((t) => t.area == _area).toList();
-        final next = areaTasks.where((t) => !t.done).firstOrNull;
+        final next = areaTasks.where((t) => !_isDone(t)).firstOrNull;
         return RefreshIndicator(
           onRefresh: () async => _reload(),
           child: ListView(
@@ -53,17 +74,38 @@ class _TodayScreenState extends State<TodayScreen> {
             children: [
               Text(DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(DateTime.now()),
                   style: const TextStyle(color: MF.muted, fontSize: 13)),
-              Text('Olá, ${d.settings.displayName}',
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+              Row(children: [
+                Expanded(
+                  child: Text('Olá, ${d.settings.displayName}',
+                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+                ),
+                Semantics(
+                  button: true,
+                  label: 'Abrir meu perfil',
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () async {
+                      await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
+                      _reload();
+                    },
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundColor: MF.moss,
+                      foregroundColor: MF.sand,
+                      child: Text(
+                          d.settings.displayName.isEmpty ? '?' : d.settings.displayName.characters.first.toUpperCase(),
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 20),
               _FocusCard(
                 task: next,
-                onStart: next == null
-                    ? null
-                    : () async {
-                        await Navigator.push(context, MaterialPageRoute(builder: (_) => FocusRun(task: next)));
-                        _reload();
-                      },
+                onStart: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => FocusRun(task: next)));
+                  _reload();
+                },
               ),
               const SizedBox(height: 16),
               _AreaTabs(value: _area, onChanged: (a) => setState(() => _area = a)),
@@ -81,10 +123,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _TaskTile(
                       task: t,
-                      onToggle: (v) async {
-                        await Repo.i.setTaskDone(t.id!, v);
-                        _reload();
-                      },
+                      done: _isDone(t),
+                      onToggle: () => _toggle(t),
                       onTap: () => _openTask(t),
                     ),
                   ),
@@ -123,7 +163,7 @@ class _TodayData {
 
 class _FocusCard extends StatelessWidget {
   final Task? task;
-  final VoidCallback? onStart;
+  final VoidCallback onStart;
   const _FocusCard({required this.task, required this.onStart});
 
   @override
@@ -146,7 +186,7 @@ class _FocusCard extends StatelessWidget {
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: MF.amber, foregroundColor: MF.ink),
           onPressed: onStart,
-          child: const Text('Começar foco de 25 min'),
+          child: Text(task == null ? 'Começar bloco livre de 25 min' : 'Começar foco de 25 min'),
         ),
       ]),
     );
@@ -188,9 +228,10 @@ class _AreaTabs extends StatelessWidget {
 
 class _TaskTile extends StatelessWidget {
   final Task task;
-  final ValueChanged<bool> onToggle;
+  final bool done;
+  final VoidCallback onToggle;
   final VoidCallback onTap;
-  const _TaskTile({required this.task, required this.onToggle, required this.onTap});
+  const _TaskTile({required this.task, required this.done, required this.onToggle, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -199,22 +240,29 @@ class _TaskTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
+        onTap: onToggle,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
           child: Row(children: [
-            IconButton(
-              tooltip: task.done ? 'Desmarcar' : 'Concluir',
-              onPressed: () => onToggle(!task.done),
-              icon: Icon(task.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: MF.moss, size: 26),
+            Semantics(
+              checked: done,
+              label: done ? 'Concluída' : 'Não concluída',
+              child: Icon(done ? FA.checkCircle : FA.circle, color: MF.moss, size: 26),
             ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(task.title,
                   style: TextStyle(
-                      fontSize: 15, decoration: task.done ? TextDecoration.lineThrough : null)),
+                      fontSize: 15,
+                      color: done ? MF.muted : MF.ink,
+                      decoration: done ? TextDecoration.lineThrough : null)),
             ),
             if (task.dueTime != null) Text(task.dueTime!, style: const TextStyle(fontSize: 12, color: MF.muted)),
+            IconButton(
+              tooltip: 'Editar tarefa',
+              onPressed: onTap,
+              icon: const Icon(FA.edit, size: 20, color: MF.muted),
+            ),
           ]),
         ),
       ),

@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../fa_icons.dart';
 import 'package:intl/intl.dart';
 
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import '../widgets/mf_alert.dart';
 
 class TaskForm extends StatefulWidget {
   final Task? task;
@@ -52,18 +55,13 @@ class _TaskFormState extends State<TaskForm> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Excluir tarefa?'),
-        content: const Text('Essa ação não pode ser desfeita.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmMF(
+      context,
+      title: 'Excluir tarefa?',
+      message: 'Essa ação não pode ser desfeita.',
+      confirmLabel: 'Excluir tarefa',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await Repo.i.deleteTask(widget.task!.id!);
     if (mounted) Navigator.pop(context, true);
   }
@@ -88,7 +86,7 @@ class _TaskFormState extends State<TaskForm> {
           Row(children: [
             Expanded(
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.event),
+                icon: const Icon(FA.calendarCheck),
                 label: Text(DateFormat('dd/MM/yyyy').format(_date)),
                 onPressed: () async {
                   final d = await showDatePicker(
@@ -103,7 +101,7 @@ class _TaskFormState extends State<TaskForm> {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.schedule),
+                icon: const Icon(FA.clock),
                 label: Text(_time ?? 'Horário'),
                 onPressed: () async {
                   final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 14, minute: 0));

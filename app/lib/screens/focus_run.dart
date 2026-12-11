@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import '../widgets/mf_alert.dart';
 
 /// Timer de um bloco de 25 min. Ao terminar, registra a sessão e mostra o fim do bloco.
 class FocusRun extends StatefulWidget {
@@ -50,9 +53,9 @@ class _FocusRunState extends State<FocusRun> {
 
   Future<bool> _confirmLeave() async {
     if (_finished || _startedAt == null) return true;
-    final ok = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
+    final ok = await showMFAlert<bool>(
+      context,
+      dismissible: false,
       builder: (_) => const _WaitDialog(),
     );
     return ok ?? false;
@@ -100,7 +103,7 @@ class _FocusRunState extends State<FocusRun> {
                           color: const Color(0xFF24472F),
                           border: Border.all(color: MF.mossLight, width: 10)),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.eco_outlined, color: MF.leaf, size: 48),
+                        const Icon(FA.seedling, color: MF.leaf, size: 48),
                         Text('$mm:$ss',
                             style: const TextStyle(color: MF.sand, fontSize: 54, fontWeight: FontWeight.w700)),
                         const Text('sua planta está crescendo', style: TextStyle(color: Color(0xFFC9D8CC), fontSize: 12)),
@@ -153,16 +156,15 @@ class _WaitDialogState extends State<_WaitDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Sair do foco?'),
-        content: const Text('Lembre por que você começou. Se ainda quiser sair, espere alguns segundos.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Voltar ao foco')),
-          TextButton(
-            onPressed: _s == 0 ? () => Navigator.pop(context, true) : null,
-            child: Text(_s == 0 ? 'Sair' : 'Sair em ${_s}s'),
-          ),
-        ],
+  Widget build(BuildContext context) => MFAlert(
+        tone: MFAlertTone.dark,
+        icon: FA.spa,
+        title: 'Sair do foco?',
+        message: 'Lembre por que você começou. Se ainda quiser sair, espere alguns segundos.',
+        primaryLabel: 'Voltar ao foco',
+        onPrimary: () => Navigator.pop(context, false),
+        secondaryLabel: _s == 0 ? 'Sair mesmo assim' : 'Sair em ${_s}s',
+        onSecondary: _s == 0 ? () => Navigator.pop(context, true) : null,
       );
 }
 
@@ -181,7 +183,7 @@ class _DoneState extends State<_Done> {
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(children: [
-        const Icon(Icons.eco, color: MF.leaf, size: 96),
+        const Icon(FA.seedling, color: MF.leaf, size: 96),
         const SizedBox(height: 8),
         const Text('+1 folha!', style: TextStyle(color: MF.sand, fontSize: 28, fontWeight: FontWeight.w700)),
         const Text('Bloco de foco concluído sem redes.', style: TextStyle(color: Color(0xFFC9D8CC))),

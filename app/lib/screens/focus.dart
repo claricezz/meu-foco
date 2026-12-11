@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
@@ -62,13 +64,13 @@ class _FocusScreenState extends State<FocusScreen> {
               ),
               const SizedBox(height: 12),
               _DarkLink(
-                icon: Icons.block,
+                icon: FA.ban,
                 label: 'Apps bloqueados',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppsScreen())),
               ),
               const SizedBox(height: 10),
               _DarkLink(
-                icon: Icons.bedtime_outlined,
+                icon: FA.moon,
                 label: 'Hora de dormir',
                 trailing: s.bedtimeEnabled ? '${s.bedtimeStart} – ${s.bedtimeEnd}' : 'desligada',
                 onTap: () async {
@@ -87,7 +89,7 @@ class _FocusScreenState extends State<FocusScreen> {
                     IconButton.filledTonal(
                       tooltip: 'Editar limite diário',
                       onPressed: () => _editLimit(s),
-                      icon: const Icon(Icons.edit_outlined),
+                      icon: const Icon(FA.edit),
                     ),
                   ]),
                   const SizedBox(height: 8),
@@ -144,7 +146,7 @@ class _DarkLink extends StatelessWidget {
           title: Text(label, style: const TextStyle(color: MF.sand)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (trailing != null) Text(trailing!, style: const TextStyle(color: MF.sand, fontWeight: FontWeight.w600)),
-            const Icon(Icons.chevron_right, color: MF.leaf),
+            const Icon(FA.chevronRight, color: MF.leaf),
           ]),
         ),
       );
@@ -213,7 +215,7 @@ class _LimitSheetState extends State<_LimitSheet> {
             IconButton.outlined(
                 tooltip: 'Diminuir 5 minutos',
                 onPressed: () => setState(() => _limit = math.max(5, _limit - 5)),
-                icon: const Icon(Icons.remove)),
+                icon: const Icon(FA.minus)),
             Column(children: [
               Text(_fmt(_limit), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700)),
               const Text('por dia, somando todas as redes', style: TextStyle(fontSize: 12, color: MF.muted)),
@@ -221,7 +223,7 @@ class _LimitSheetState extends State<_LimitSheet> {
             IconButton.outlined(
                 tooltip: 'Aumentar 5 minutos',
                 onPressed: () => setState(() => _limit = math.min(240, _limit + 5)),
-                icon: const Icon(Icons.add)),
+                icon: const Icon(FA.plus)),
           ]),
           const SizedBox(height: 16),
           const Text('Sugestões baseadas em pesquisas', style: TextStyle(fontWeight: FontWeight.w600)),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 
@@ -60,7 +62,7 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
                   child: Column(children: [
-                    const Icon(Icons.bedtime_outlined, color: Color(0xFFC8B6FF), size: 44),
+                    const Icon(FA.moon, color: Color(0xFFC8B6FF), size: 44),
                     Text('${s.bedtimeStart} – ${s.bedtimeEnd}',
                         style: const TextStyle(color: _text, fontSize: 32, fontWeight: FontWeight.w700)),
                   ]),

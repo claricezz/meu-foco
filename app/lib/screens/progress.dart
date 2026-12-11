@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../fa_icons.dart';
 
 import '../models.dart';
 import '../repo.dart';
@@ -50,20 +51,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              Row(children: [
-                const Expanded(child: Text('Seu progresso', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700))),
-                IconButton(
-                  tooltip: 'Sair da conta',
-                  onPressed: () => Supabase.instance.client.auth.signOut(),
-                  icon: const Icon(Icons.logout),
-                ),
-              ]),
+              const Text('Seu progresso', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(color: MF.moss, borderRadius: BorderRadius.circular(22)),
                 child: Column(children: [
-                  const Icon(Icons.eco, color: MF.leaf, size: 84),
+                  const Icon(FA.seedling, color: MF.leaf, size: 84),
                   Text('${stage.$1} · $leaves folhas',
                       style: const TextStyle(color: MF.sand, fontSize: 24, fontWeight: FontWeight.w700)),
                   Text(next == null ? 'Sua planta virou árvore!' : 'Faltam ${next.$2 - leaves} para ${next.$1}',
@@ -89,20 +83,20 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 16),
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.bar_chart, color: MF.moss),
+                  leading: const Icon(FA.chartBar, color: MF.moss),
                   title: const Text('Consumo de redes'),
                   subtitle: const Text('Gráfico por dia e por app'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(FA.chevronRight),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const UsageDetailScreen())),
                 ),
               ),
               const SizedBox(height: 10),
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.menu_book_outlined, color: MF.moss),
+                  leading: const Icon(FA.bookOpen, color: MF.moss),
                   title: const Text('Meus hobbies'),
                   subtitle: const Text('O que fazer no lugar das redes'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(FA.chevronRight),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HobbiesScreen())),
                 ),
               ),

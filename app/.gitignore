@@ -44,3 +44,9 @@ app.*.map.json
 
 # FVM
 .fvm/
+
+# Chaves locais
+env.json
+
+# APKs gerados pelo build-release.ps1
+releases/

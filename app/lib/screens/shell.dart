@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../usage_service.dart';
 import 'focus.dart';
 import 'progress.dart';
@@ -43,10 +45,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Hoje'),
-          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Semana'),
-          NavigationDestination(icon: Icon(Icons.timer_outlined), label: 'Foco'),
-          NavigationDestination(icon: Icon(Icons.eco_outlined), label: 'Progresso'),
+          NavigationDestination(icon: Icon(FA.home), label: 'Hoje'),
+          NavigationDestination(icon: Icon(FA.calendarAlt), label: 'Semana'),
+          NavigationDestination(icon: Icon(FA.stopwatch), label: 'Foco'),
+          NavigationDestination(icon: Icon(FA.seedling), label: 'Progresso'),
         ],
       ),
     );
