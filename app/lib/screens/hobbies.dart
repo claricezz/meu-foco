@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import '../widgets/mf_alert.dart';
 
 const hobbyKinds = ['Leitura', 'Música', 'Movimento', 'Criativo', 'Pessoas'];
 
@@ -38,7 +41,9 @@ class _HobbiesScreenState extends State<HobbiesScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
-              const Text('O que você gosta de fazer fora da tela. Vamos lembrar disso quando der vontade de abrir as redes.'),
+              const Text(
+                'O que você gosta de fazer fora da tela. Vamos lembrar disso quando der vontade de abrir as redes.',
+              ),
               const SizedBox(height: 14),
               FilledButton(onPressed: () => _openSheet(), child: const Text('+ Novo hobby')),
               const SizedBox(height: 18),
@@ -46,8 +51,11 @@ class _HobbiesScreenState extends State<HobbiesScreen> {
               if (snap.hasData && list.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text('O que te faz bem offline? Um livro, um instrumento, uma caminhada…',
-                      textAlign: TextAlign.center, style: TextStyle(color: MF.muted)),
+                  child: Text(
+                    'O que te faz bem offline? Um livro, um instrumento, uma caminhada…',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: MF.muted),
+                  ),
                 ),
               for (final h in list)
                 Padding(
@@ -58,22 +66,29 @@ class _HobbiesScreenState extends State<HobbiesScreen> {
                         width: 44,
                         height: 44,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: const Color(0xFFE3ECE5), borderRadius: BorderRadius.circular(12)),
-                        child: Text(h.kind.substring(0, 3),
-                            style: const TextStyle(color: MF.moss, fontWeight: FontWeight.w600, fontSize: 12)),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE3ECE5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          h.kind.substring(0, 3),
+                          style: const TextStyle(color: MF.moss, fontWeight: FontWeight.w600, fontSize: 12),
+                        ),
                       ),
                       title: Text(h.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text('Próximo passo: ${h.nextStep ?? '—'}'),
                       trailing: IconButton(
                         tooltip: 'Editar ${h.name}',
-                        icon: const Icon(Icons.edit_outlined, color: MF.moss),
+                        icon: const Icon(FA.edit, color: MF.moss),
                         onPressed: () => _openSheet(h),
                       ),
                     ),
                   ),
                 ),
-              const Text('Dica: um passo de 5–10 minutos é mais fácil de escolher no lugar do celular.',
-                  style: TextStyle(fontSize: 12, color: MF.muted)),
+              const Text(
+                'Dica: um passo de 5–10 minutos é mais fácil de escolher no lugar do celular.',
+                style: TextStyle(fontSize: 12, color: MF.muted),
+              ),
             ],
           );
         },
@@ -97,27 +112,25 @@ class _HobbySheetState extends State<_HobbySheet> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) return;
-    await Repo.i.saveHobby(Hobby(
-      id: widget.hobby?.id,
-      kind: _kind,
-      name: _name.text.trim(),
-      nextStep: _next.text.trim().isEmpty ? 'começar por 5 min' : _next.text.trim(),
-    ));
+    await Repo.i.saveHobby(
+      Hobby(
+        id: widget.hobby?.id,
+        kind: _kind,
+        name: _name.text.trim(),
+        nextStep: _next.text.trim().isEmpty ? 'começar por 5 min' : _next.text.trim(),
+      ),
+    );
     if (mounted) Navigator.pop(context, true);
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Excluir hobby?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmMF(
+      context,
+      title: 'Excluir hobby?',
+      message: 'Ele deixa de aparecer na pausa consciente.',
+      confirmLabel: 'Excluir hobby',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await Repo.i.deleteHobby(widget.hobby!.id!);
     if (mounted) Navigator.pop(context, true);
   }
@@ -126,22 +139,42 @@ class _HobbySheetState extends State<_HobbySheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(_editing ? 'Editar hobby' : 'Novo hobby', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final k in hobbyKinds)
-            ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
-        ]),
-        const SizedBox(height: 12),
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'O quê?', hintText: 'Ex.: livro que está lendo')),
-        const SizedBox(height: 10),
-        TextField(controller: _next, decoration: const InputDecoration(labelText: 'Próximo passo pequeno', hintText: 'Ex.: ler 5 páginas')),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _save, child: Text(_editing ? 'Salvar alterações' : 'Salvar hobby')),
-        if (_editing)
-          TextButton(onPressed: _delete, child: const Text('Excluir hobby', style: TextStyle(color: MF.danger))),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _editing ? 'Editar hobby' : 'Novo hobby',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final k in hobbyKinds)
+                ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'O quê?', hintText: 'Ex.: livro que está lendo'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _next,
+            decoration: const InputDecoration(labelText: 'Próximo passo pequeno', hintText: 'Ex.: ler 5 páginas'),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _save, child: Text(_editing ? 'Salvar alterações' : 'Salvar hobby')),
+          if (_editing)
+            TextButton(
+              onPressed: _delete,
+              child: const Text('Excluir hobby', style: TextStyle(color: MF.danger)),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fa_icons.dart';
+
 import '../models.dart';
 import '../repo.dart';
 
@@ -31,7 +33,10 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
 
   Future<void> _pick(bool start) async {
     final cur = (start ? _s!.bedtimeStart : _s!.bedtimeEnd).split(':').map(int.parse).toList();
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: cur[0], minute: cur[1]));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: cur[0], minute: cur[1]),
+    );
     if (t == null) return;
     final v = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     _patch({start ? 'bedtime_start' : 'bedtime_end': v});
@@ -59,18 +64,24 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
-                  child: Column(children: [
-                    const Icon(Icons.bedtime_outlined, color: Color(0xFFC8B6FF), size: 44),
-                    Text('${s.bedtimeStart} – ${s.bedtimeEnd}',
-                        style: const TextStyle(color: _text, fontSize: 32, fontWeight: FontWeight.w700)),
-                  ]),
+                  child: Column(
+                    children: [
+                      const Icon(FA.moon, color: Color(0xFFC8B6FF), size: 44),
+                      Text(
+                        '${s.bedtimeStart} – ${s.bedtimeEnd}',
+                        style: const TextStyle(color: _text, fontSize: 32, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(child: _timeBtn('Começa às', s.bedtimeStart, () => _pick(true))),
-                  const SizedBox(width: 10),
-                  Expanded(child: _timeBtn('Termina às', s.bedtimeEnd, () => _pick(false))),
-                ]),
+                Row(
+                  children: [
+                    Expanded(child: _timeBtn('Começa às', s.bedtimeStart, () => _pick(true))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _timeBtn('Termina às', s.bedtimeEnd, () => _pick(false))),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -86,18 +97,24 @@ class _BedtimeScreenState extends State<BedtimeScreen> {
   }
 
   Widget _timeBtn(String label, String value, VoidCallback onTap) => Material(
-        color: _card,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(color: _soft, fontSize: 12)),
-              Text(value, style: const TextStyle(color: _text, fontSize: 20, fontWeight: FontWeight.w600)),
-            ]),
-          ),
+    color: _card,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(color: _soft, fontSize: 12)),
+            Text(
+              value,
+              style: const TextStyle(color: _text, fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

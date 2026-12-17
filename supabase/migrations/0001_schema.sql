@@ -123,3 +123,8 @@ select
   (select coalesce(sum(minutes), 0) from public.usage_daily d where d.user_id = s.user_id and d.day = current_date) as social_min_today,
   s.daily_limit_min
 from public.settings s;
+
+-- Acesso pela API (Data API) só para usuários logados; RLS limita às próprias linhas.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke all on all tables in schema public from anon;

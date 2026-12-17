@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../fa_icons.dart';
 
 import '../models.dart';
 import '../repo.dart';
@@ -50,59 +51,64 @@ class _ProgressScreenState extends State<ProgressScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              Row(children: [
-                const Expanded(child: Text('Seu progresso', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700))),
-                IconButton(
-                  tooltip: 'Sair da conta',
-                  onPressed: () => Supabase.instance.client.auth.signOut(),
-                  icon: const Icon(Icons.logout),
-                ),
-              ]),
+              const Text('Seu progresso', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(color: MF.moss, borderRadius: BorderRadius.circular(22)),
-                child: Column(children: [
-                  const Icon(Icons.eco, color: MF.leaf, size: 84),
-                  Text('${stage.$1} · $leaves folhas',
-                      style: const TextStyle(color: MF.sand, fontSize: 24, fontWeight: FontWeight.w700)),
-                  Text(next == null ? 'Sua planta virou árvore!' : 'Faltam ${next.$2 - leaves} para ${next.$1}',
-                      style: const TextStyle(color: Color(0xFFC9D8CC))),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      minHeight: 8,
-                      value: next == null ? 1 : (leaves - stage.$2) / (next.$2 - stage.$2),
-                      backgroundColor: MF.mossLight,
-                      color: MF.amber,
+                child: Column(
+                  children: [
+                    const Icon(FA.seedling, color: MF.leaf, size: 84),
+                    Text(
+                      '${stage.$1} · $leaves folhas',
+                      style: const TextStyle(color: MF.sand, fontSize: 24, fontWeight: FontWeight.w700),
                     ),
-                  ),
-                ]),
+                    Text(
+                      next == null ? 'Sua planta virou árvore!' : 'Faltam ${next.$2 - leaves} para ${next.$1}',
+                      style: const TextStyle(color: Color(0xFFC9D8CC)),
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        minHeight: 8,
+                        value: next == null ? 1 : (leaves - stage.$2) / (next.$2 - stage.$2),
+                        backgroundColor: MF.mossLight,
+                        color: MF.amber,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              Row(children: [
-                Expanded(child: _Stat(value: '${streakFrom(sessions, now)} dias', label: 'sequência atual')),
-                const SizedBox(width: 10),
-                Expanded(child: _Stat(value: '$weekSessions', label: 'blocos nos últimos 7 dias')),
-              ]),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Stat(value: '${streakFrom(sessions, now)} dias', label: 'sequência atual'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _Stat(value: '$weekSessions', label: 'blocos nos últimos 7 dias'),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.bar_chart, color: MF.moss),
+                  leading: const Icon(FA.chartBar, color: MF.moss),
                   title: const Text('Consumo de redes'),
                   subtitle: const Text('Gráfico por dia e por app'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(FA.chevronRight),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const UsageDetailScreen())),
                 ),
               ),
               const SizedBox(height: 10),
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.menu_book_outlined, color: MF.moss),
+                  leading: const Icon(FA.bookOpen, color: MF.moss),
                   title: const Text('Meus hobbies'),
                   subtitle: const Text('O que fazer no lugar das redes'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(FA.chevronRight),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HobbiesScreen())),
                 ),
               ),
@@ -120,12 +126,15 @@ class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-            Text(label, style: const TextStyle(fontSize: 12, color: MF.muted)),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+          Text(label, style: const TextStyle(fontSize: 12, color: MF.muted)),
+        ],
+      ),
+    ),
+  );
 }

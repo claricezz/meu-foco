@@ -18,21 +18,11 @@ class MF {
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: MF.moss,
-      primary: MF.moss,
-      secondary: MF.amber,
-      surface: Colors.white,
-    ),
+    colorScheme: ColorScheme.fromSeed(seedColor: MF.moss, primary: MF.moss, secondary: MF.amber, surface: Colors.white),
     scaffoldBackgroundColor: MF.sand,
   );
   return base.copyWith(
-    appBarTheme: const AppBarTheme(
-      backgroundColor: MF.sand,
-      foregroundColor: MF.ink,
-      elevation: 0,
-      centerTitle: false,
-    ),
+    appBarTheme: const AppBarTheme(backgroundColor: MF.sand, foregroundColor: MF.ink, elevation: 0, centerTitle: false),
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 0,
@@ -59,14 +49,21 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFC9C2B2))),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFC9C2B2), width: 1.5)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFC9C2B2)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFC9C2B2), width: 1.5),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       indicatorColor: MF.moss,
-      iconTheme: WidgetStateProperty.resolveWith((s) =>
-          IconThemeData(color: s.contains(WidgetState.selected) ? MF.sand : MF.muted)),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? MF.sand : MF.muted),
+      ),
     ),
   );
 }
