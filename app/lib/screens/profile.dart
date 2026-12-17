@@ -6,6 +6,8 @@ import '../fa_icons.dart';
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import '../usage_service.dart';
+import 'usage_permission.dart';
 import '../widgets/mf_alert.dart';
 import 'apps.dart';
 import 'bedtime.dart';
@@ -17,7 +19,8 @@ class _ProfileData {
   final int activeApps;
   final int hobbies;
   final int streak;
-  _ProfileData(this.settings, this.activeApps, this.hobbies, this.streak);
+  final bool usageAccess;
+  _ProfileData(this.settings, this.activeApps, this.hobbies, this.streak, this.usageAccess);
 }
 
 class ProfileScreen extends StatefulWidget {
@@ -36,6 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       (r[1] as List<BlockedApp>).where((a) => a.enabled).length,
       (r[2] as List).length,
       streakFrom(r[3] as List<DateTime>, DateTime.now()),
+      await UsageService.hasPermission(),
     );
   }
 
@@ -163,6 +167,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _Box(
                 children: [
                   _Row('Limite diário de redes', value: '${d.settings.dailyLimitMin} min'),
+                  if (UsageService.isSupported)
+                    _Row(
+                      'Acesso ao uso',
+                      value: d.usageAccess ? 'ativo' : 'desativado',
+                      onTap: () =>
+                          d.usageAccess ? UsageService.openPermissionSettings() : _go(const UsagePermissionScreen()),
+                    ),
                   _Row('Apps bloqueados', value: '${d.activeApps} ativos', onTap: () => _go(const AppsScreen())),
                   _Row(
                     'Hora de dormir',

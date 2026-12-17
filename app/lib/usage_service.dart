@@ -2,42 +2,84 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'models.dart';
 import 'repo.dart';
 
-/// Lê o tempo de uso de apps do Android (UsageStatsManager, via MainActivity.kt)
-/// e envia ao Supabase só os apps monitorados.
+/// Versões alternativas que contam como o mesmo app (ex.: TikTok tem outro pacote em
+/// alguns países; Instagram Lite soma no Instagram).
+const packageAliases = {
+  'com.ss.android.ugc.trill': 'com.zhiliaoapp.musically',
+  'com.instagram.lite': 'com.instagram.android',
+  'com.facebook.lite': 'com.facebook.katana',
+};
+
+/// Junta o que o Android devolve (por pacote) nos apps monitorados (por nome).
+/// Só entram apps ligados: são os que contam no limite diário.
+List<UsageRow> aggregateUsage(List<Map<String, dynamic>> raw, List<BlockedApp> apps) {
+  final labelByPackage = {for (final a in apps.where((a) => a.enabled)) a.package: a.label};
+  final seconds = <(String, String), int>{};
+  final opens = <(String, String), int>{};
+  for (final r in raw) {
+    final pkg = packageAliases[r['package']] ?? r['package'] as String;
+    final label = labelByPackage[pkg];
+    if (label == null) continue;
+    final key = (r['day'] as String, label);
+    seconds[key] = (seconds[key] ?? 0) + (r['seconds'] as int);
+    opens[key] = (opens[key] ?? 0) + (r['opens'] as int);
+  }
+  return [
+    for (final key in {...seconds.keys, ...opens.keys})
+      UsageRow(key.$1, key.$2, ((seconds[key] ?? 0) / 60).round(), opens[key] ?? 0),
+  ]..sort((a, b) => '${a.day}${a.label}'.compareTo('${b.day}${b.label}'));
+}
+
+/// Lê o tempo de uso das redes pelo próprio Android (MainActivity.kt, canal "meufoco/usage").
+/// Instagram, TikTok etc. não têm API pública para isso; precisa da permissão "Acesso ao uso".
 class UsageService {
-  static const _ch = MethodChannel('meufoco/usage');
+  static const _channel = MethodChannel('meufoco/usage');
+
+  /// Só Android tem essa leitura; no iPhone exigiria a API de Tempo de Uso da Apple.
+  static bool get isSupported => Platform.isAndroid;
 
   static Future<bool> hasPermission() async {
-    if (!Platform.isAndroid) return false;
-    return (await _ch.invokeMethod<bool>('hasPermission')) ?? false;
+    if (!isSupported) return false;
+    return (await _channel.invokeMethod<bool>('hasPermission')) ?? false;
   }
 
   static Future<void> openPermissionSettings() async {
-    if (Platform.isAndroid) await _ch.invokeMethod('openSettings');
+    if (isSupported) await _channel.invokeMethod('openSettings');
   }
 
-  /// Minutos de uso hoje, por nome do pacote.
-  static Future<Map<String, int>> todayByPackage() async {
-    if (!await hasPermission()) return {};
-    final raw = await _ch.invokeMapMethod<String, int>('todayUsage') ?? {};
-    return raw;
+  /// Quais destes pacotes estão instalados (inclui as versões alternativas).
+  static Future<Set<String>> installedPackages(Iterable<String> packages) async {
+    if (!isSupported) return {};
+    final query = {...packages, ...packageAliases.keys};
+    final found = await _channel.invokeListMethod<String>('installedPackages', {'packages': query.toList()}) ?? [];
+    return {for (final p in found) packageAliases[p] ?? p};
   }
 
-  static Future<void> syncToday() async {
+  /// Envia ao Supabase minutos e aberturas dos últimos [days] dias. Seguro chamar sempre:
+  /// sem permissão ou sem rede, não faz nada e tenta de novo na próxima abertura.
+  static Future<void> syncRecent({int days = 7}) async {
     try {
-      final byPkg = await todayByPackage();
-      if (byPkg.isEmpty) return;
+      if (!await hasPermission()) return;
       final apps = await Repo.i.blockedApps();
-      final perLabel = <String, int>{};
-      for (final a in apps) {
-        final m = byPkg[a.package];
-        if (m != null) perLabel[a.label] = m;
-      }
-      await Repo.i.upsertUsage(DateTime.now(), perLabel);
+      final packages = {
+        for (final a in apps.where((a) => a.enabled)) a.package,
+        for (final e in packageAliases.entries)
+          if (apps.any((a) => a.enabled && a.package == e.value)) e.key,
+      };
+      if (packages.isEmpty) return;
+      final raw =
+          await _channel.invokeListMethod<Map<dynamic, dynamic>>('usageByDay', {
+            'days': days,
+            'packages': packages.toList(),
+          }) ??
+          [];
+      final rows = aggregateUsage([for (final r in raw) r.cast<String, dynamic>()], apps);
+      await Repo.i.upsertUsageRows(rows);
     } catch (_) {
-      // Sem permissão ou sem rede: tenta de novo na próxima abertura.
+      // Sem permissão, sem rede ou aparelho sem o serviço: tenta de novo depois.
     }
   }
 }

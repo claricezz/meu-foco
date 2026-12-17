@@ -55,16 +55,16 @@ class _MissingConfig extends StatelessWidget {
   const _MissingConfig();
   @override
   Widget build(BuildContext context) => const MaterialApp(
-        home: Scaffold(
-          body: Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(
-              child: Text(
-                'Configure SUPABASE_URL e SUPABASE_ANON_KEY com --dart-define (veja o README).',
-                textAlign: TextAlign.center,
-              ),
-            ),
+    home: Scaffold(
+      body: Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(
+          child: Text(
+            'Configure SUPABASE_URL e SUPABASE_ANON_KEY com --dart-define (veja o README).',
+            textAlign: TextAlign.center,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

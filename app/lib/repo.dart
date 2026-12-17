@@ -17,8 +17,7 @@ class Repo {
     return Settings.fromMap(row);
   }
 
-  Future<void> updateSettings(Map<String, dynamic> patch) =>
-      _db.from('settings').update(patch).eq('user_id', _uid);
+  Future<void> updateSettings(Map<String, dynamic> patch) => _db.from('settings').update(patch).eq('user_id', _uid);
 
   // ---------- Tarefas ----------
   Future<List<Task>> tasksBetween(DateTime from, DateTime to) async {
@@ -69,16 +68,16 @@ class Repo {
       _db.from('blocked_apps').update(patch).eq('id', id);
 
   // ---------- Foco ----------
-  Future<void> logFocus({required DateTime startedAt, required int minutes, String? taskId}) =>
-      _db.from('focus_sessions').insert({
-        'started_at': startedAt.toUtc().toIso8601String(),
-        'minutes': minutes,
-        'task_id': taskId,
-      });
+  Future<void> logFocus({required DateTime startedAt, required int minutes, String? taskId}) => _db
+      .from('focus_sessions')
+      .insert({'started_at': startedAt.toUtc().toIso8601String(), 'minutes': minutes, 'task_id': taskId});
 
   Future<List<DateTime>> focusDays({int lastDays = 60}) async {
     final since = DateTime.now().subtract(Duration(days: lastDays));
-    final rows = await _db.from('focus_sessions').select('started_at').gte('started_at', since.toUtc().toIso8601String());
+    final rows = await _db
+        .from('focus_sessions')
+        .select('started_at')
+        .gte('started_at', since.toUtc().toIso8601String());
     return rows.map((r) => DateTime.parse(r['started_at'] as String).toLocal()).toList();
   }
 
@@ -87,10 +86,10 @@ class Repo {
       _db.from('urge_events').insert({'app_label': app, 'outcome': outcome, 'hobby_id': hobbyId});
 
   // ---------- Uso de redes ----------
-  Future<void> upsertUsage(DateTime day, Map<String, int> minutesByApp) async {
-    if (minutesByApp.isEmpty) return;
+  Future<void> upsertUsageRows(List<UsageRow> rows) async {
+    if (rows.isEmpty) return;
     await _db.from('usage_daily').upsert([
-      for (final e in minutesByApp.entries) {'day': dateKey(day), 'app_label': e.key, 'minutes': e.value}
+      for (final r in rows) {'day': r.day, 'app_label': r.label, 'minutes': r.minutes, 'opens': r.opens},
     ]);
   }
 
@@ -98,7 +97,14 @@ class Repo {
     final since = DateTime.now().subtract(Duration(days: lastDays - 1));
     final rows = await _db.from('usage_daily').select().gte('day', dateKey(since)).order('day');
     return rows
-        .map((r) => UsageDay(DateTime.parse(r['day'] as String), r['app_label'] as String, r['minutes'] as int))
+        .map(
+          (r) => UsageDay(
+            DateTime.parse(r['day'] as String),
+            r['app_label'] as String,
+            r['minutes'] as int,
+            (r['opens'] as int?) ?? 0,
+          ),
+        )
         .toList();
   }
 

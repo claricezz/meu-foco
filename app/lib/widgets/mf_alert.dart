@@ -107,54 +107,63 @@ class MFAlert extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 380),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 18),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-                  child: Icon(icon, color: accent, size: 28),
-                ),
-                const SizedBox(height: 16),
-                Text(title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: fg, fontSize: 21, fontWeight: FontWeight.w700, height: 1.2)),
-                if (message != null) ...[
-                  const SizedBox(height: 8),
-                  Text(message!, textAlign: TextAlign.center, style: TextStyle(color: soft, fontSize: 14.5, height: 1.45)),
-                ],
-                const SizedBox(height: 22),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: primaryFg,
-                      shape: const StadiumBorder(),
-                      textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
-                    ),
-                    onPressed: onPrimary,
-                    child: Text(primaryLabel),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                    child: Icon(icon, color: accent, size: 28),
                   ),
-                ),
-                if (secondaryLabel != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: fg, fontSize: 21, fontWeight: FontWeight.w700, height: 1.2),
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: soft, fontSize: 14.5, height: 1.45),
+                    ),
+                  ],
+                  const SizedBox(height: 22),
                   SizedBox(
                     width: double.infinity,
-                    height: 46,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: fg,
-                        disabledForegroundColor: soft.withValues(alpha: 0.6),
+                    height: 50,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: primaryFg,
                         shape: const StadiumBorder(),
-                        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                        textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
                       ),
-                      onPressed: onSecondary,
-                      child: Text(secondaryLabel!),
+                      onPressed: onPrimary,
+                      child: Text(primaryLabel),
                     ),
                   ),
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: fg,
+                          disabledForegroundColor: soft.withValues(alpha: 0.6),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                        ),
+                        onPressed: onSecondary,
+                        child: Text(secondaryLabel!),
+                      ),
+                    ),
+                  ],
                 ],
-              ]),
+              ),
             ),
           ),
         ),

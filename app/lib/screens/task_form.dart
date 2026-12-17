@@ -33,18 +33,20 @@ class _TaskFormState extends State<TaskForm> {
     if (_title.text.trim().isEmpty) return;
     setState(() => _busy = true);
     try {
-      await Repo.i.saveTask(Task(
-        id: widget.task?.id,
-        title: _title.text.trim(),
-        area: _area,
-        dueDate: _date,
-        dueTime: _time,
-        blocks: _blocks,
-        planWhen: _when.text.trim().isEmpty ? null : _when.text.trim(),
-        planThen: _then.text.trim().isEmpty ? null : _then.text.trim(),
-        isPriority: _priority,
-        done: widget.task?.done ?? false,
-      ));
+      await Repo.i.saveTask(
+        Task(
+          id: widget.task?.id,
+          title: _title.text.trim(),
+          area: _area,
+          dueDate: _date,
+          dueTime: _time,
+          blocks: _blocks,
+          planWhen: _when.text.trim().isEmpty ? null : _when.text.trim(),
+          planThen: _then.text.trim().isEmpty ? null : _then.text.trim(),
+          isPriority: _priority,
+          done: widget.task?.done ?? false,
+        ),
+      );
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
       if (mounted) {
@@ -74,7 +76,10 @@ class _TaskFormState extends State<TaskForm> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          TextField(controller: _title, decoration: const InputDecoration(labelText: 'Título')),
+          TextField(
+            controller: _title,
+            decoration: const InputDecoration(labelText: 'Título'),
+          ),
           const SizedBox(height: 14),
           DropdownButtonFormField<Area>(
             initialValue: _area,
@@ -83,73 +88,95 @@ class _TaskFormState extends State<TaskForm> {
             onChanged: (a) => setState(() => _area = a!),
           ),
           const SizedBox(height: 14),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(FA.calendarCheck),
-                label: Text(DateFormat('dd/MM/yyyy').format(_date)),
-                onPressed: () async {
-                  final d = await showDatePicker(
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(FA.calendarCheck),
+                  label: Text(DateFormat('dd/MM/yyyy').format(_date)),
+                  onPressed: () async {
+                    final d = await showDatePicker(
                       context: context,
                       initialDate: _date,
                       firstDate: DateTime.now().subtract(const Duration(days: 365)),
-                      lastDate: DateTime.now().add(const Duration(days: 365)));
-                  if (d != null) setState(() => _date = d);
-                },
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (d != null) setState(() => _date = d);
+                  },
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(FA.clock),
-                label: Text(_time ?? 'Horário'),
-                onPressed: () async {
-                  final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 14, minute: 0));
-                  if (t != null) {
-                    setState(() => _time =
-                        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
-                  }
-                },
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(FA.clock),
+                  label: Text(_time ?? 'Horário'),
+                  onPressed: () async {
+                    final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 14, minute: 0));
+                    if (t != null) {
+                      setState(
+                        () => _time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+                      );
+                    }
+                  },
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           const SizedBox(height: 16),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Expanded(child: Text('Duração', style: TextStyle(fontWeight: FontWeight.w600))),
-                  Text('$_blocks ${_blocks > 1 ? 'blocos' : 'bloco'} · ${mins >= 60 ? '${mins ~/ 60}h ${mins % 60 == 0 ? '' : '${mins % 60}'}' : '$mins min'}',
-                      style: const TextStyle(color: MF.muted, fontSize: 13)),
-                ]),
-                const SizedBox(height: 10),
-                SegmentedButton<int>(
-                  segments: [for (var n = 1; n <= 4; n++) ButtonSegment(value: n, label: Text('$n'))],
-                  selected: {_blocks},
-                  onSelectionChanged: (s) => setState(() => _blocks = s.first),
-                ),
-                const SizedBox(height: 6),
-                const Text('Cada bloco = 25 min de foco + 5 min de pausa.',
-                    style: TextStyle(fontSize: 12, color: MF.muted)),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Duração', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                      Text(
+                        '$_blocks ${_blocks > 1 ? 'blocos' : 'bloco'} · ${mins >= 60 ? '${mins ~/ 60}h ${mins % 60 == 0 ? '' : '${mins % 60}'}' : '$mins min'}',
+                        style: const TextStyle(color: MF.muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SegmentedButton<int>(
+                    segments: [for (var n = 1; n <= 4; n++) ButtonSegment(value: n, label: Text('$n'))],
+                    selected: {_blocks},
+                    onSelectionChanged: (s) => setState(() => _blocks = s.first),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Cada bloco = 25 min de foco + 5 min de pausa.',
+                    style: TextStyle(fontSize: 12, color: MF.muted),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: MF.moss, borderRadius: BorderRadius.circular(18)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Plano “quando–então”',
-                  style: TextStyle(color: MF.sand, fontWeight: FontWeight.w600, fontSize: 15)),
-              const SizedBox(height: 4),
-              const Text('Planos específicos ajudam a começar (Gollwitzer & Sheeran, 2006).',
-                  style: TextStyle(color: Color(0xFFC9D8CC), fontSize: 12)),
-              const SizedBox(height: 10),
-              _DarkField(controller: _when, label: 'Quando…', hint: 'eu abrir o notebook às 14h'),
-              const SizedBox(height: 8),
-              _DarkField(controller: _then, label: '…então eu vou', hint: 'ler 10 páginas'),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Plano “quando–então”',
+                  style: TextStyle(color: MF.sand, fontWeight: FontWeight.w600, fontSize: 15),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Planos específicos ajudam a começar (Gollwitzer & Sheeran, 2006).',
+                  style: TextStyle(color: Color(0xFFC9D8CC), fontSize: 12),
+                ),
+                const SizedBox(height: 10),
+                _DarkField(controller: _when, label: 'Quando…', hint: 'eu abrir o notebook às 14h'),
+                const SizedBox(height: 8),
+                _DarkField(controller: _then, label: '…então eu vou', hint: 'ler 10 páginas'),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           SwitchListTile(
@@ -179,17 +206,17 @@ class _DarkField extends StatelessWidget {
   const _DarkField({required this.controller, required this.label, required this.hint});
   @override
   Widget build(BuildContext context) => TextField(
-        controller: controller,
-        style: const TextStyle(color: MF.sand),
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          labelStyle: const TextStyle(color: Color(0xFFC9D8CC)),
-          hintStyle: const TextStyle(color: Color(0xFF8FA896)),
-          filled: true,
-          fillColor: MF.mossLight,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        ),
-      );
+    controller: controller,
+    style: const TextStyle(color: MF.sand),
+    decoration: InputDecoration(
+      labelText: label,
+      hintText: hint,
+      labelStyle: const TextStyle(color: Color(0xFFC9D8CC)),
+      hintStyle: const TextStyle(color: Color(0xFF8FA896)),
+      filled: true,
+      fillColor: MF.mossLight,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+    ),
+  );
 }

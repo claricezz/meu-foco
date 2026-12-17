@@ -22,7 +22,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    UsageService.syncToday();
+    UsageService.syncRecent();
   }
 
   @override
@@ -33,14 +33,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) UsageService.syncToday();
+    if (state == AppLifecycleState.resumed) UsageService.syncRecent();
   }
 
   @override
   Widget build(BuildContext context) {
     const pages = [TodayScreen(), WeekScreen(), FocusScreen(), ProgressScreen()];
     return Scaffold(
-      body: SafeArea(child: IndexedStack(index: _tab, children: pages)),
+      body: SafeArea(
+        child: IndexedStack(index: _tab, children: pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),

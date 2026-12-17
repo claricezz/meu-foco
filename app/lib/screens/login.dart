@@ -55,21 +55,34 @@ class _LoginScreenState extends State<LoginScreen> {
               child: const Icon(FA.seedling, color: MF.leaf, size: 52),
             ),
             const SizedBox(height: 24),
-            const Text('Menos rolagem,\nmais vida.', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.1)),
+            const Text(
+              'Menos rolagem,\nmais vida.',
+              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.1),
+            ),
             const SizedBox(height: 12),
-            const Text('Organize estudos, trabalho e vida pessoal — e troque o tempo nas redes pelo que importa.',
-                style: TextStyle(fontSize: 15, color: MF.muted)),
+            const Text(
+              'Organize estudos, trabalho e vida pessoal — e troque o tempo nas redes pelo que importa.',
+              style: TextStyle(fontSize: 15, color: MF.muted),
+            ),
             const SizedBox(height: 32),
             if (_signUp) ...[
-              TextField(controller: _name, decoration: const InputDecoration(labelText: 'Como quer ser chamada(o)?')),
+              TextField(
+                controller: _name,
+                decoration: const InputDecoration(labelText: 'Como quer ser chamada(o)?'),
+              ),
               const SizedBox(height: 12),
             ],
             TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'E-mail')),
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'E-mail'),
+            ),
             const SizedBox(height: 12),
-            TextField(controller: _pass, obscureText: true, decoration: const InputDecoration(labelText: 'Senha')),
+            TextField(
+              controller: _pass,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Senha'),
+            ),
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(color: MF.danger)),

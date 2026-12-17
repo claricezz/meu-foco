@@ -56,30 +56,42 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(color: MF.moss, borderRadius: BorderRadius.circular(22)),
-                child: Column(children: [
-                  const Icon(FA.seedling, color: MF.leaf, size: 84),
-                  Text('${stage.$1} · $leaves folhas',
-                      style: const TextStyle(color: MF.sand, fontSize: 24, fontWeight: FontWeight.w700)),
-                  Text(next == null ? 'Sua planta virou árvore!' : 'Faltam ${next.$2 - leaves} para ${next.$1}',
-                      style: const TextStyle(color: Color(0xFFC9D8CC))),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      minHeight: 8,
-                      value: next == null ? 1 : (leaves - stage.$2) / (next.$2 - stage.$2),
-                      backgroundColor: MF.mossLight,
-                      color: MF.amber,
+                child: Column(
+                  children: [
+                    const Icon(FA.seedling, color: MF.leaf, size: 84),
+                    Text(
+                      '${stage.$1} · $leaves folhas',
+                      style: const TextStyle(color: MF.sand, fontSize: 24, fontWeight: FontWeight.w700),
                     ),
-                  ),
-                ]),
+                    Text(
+                      next == null ? 'Sua planta virou árvore!' : 'Faltam ${next.$2 - leaves} para ${next.$1}',
+                      style: const TextStyle(color: Color(0xFFC9D8CC)),
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        minHeight: 8,
+                        value: next == null ? 1 : (leaves - stage.$2) / (next.$2 - stage.$2),
+                        backgroundColor: MF.mossLight,
+                        color: MF.amber,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              Row(children: [
-                Expanded(child: _Stat(value: '${streakFrom(sessions, now)} dias', label: 'sequência atual')),
-                const SizedBox(width: 10),
-                Expanded(child: _Stat(value: '$weekSessions', label: 'blocos nos últimos 7 dias')),
-              ]),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Stat(value: '${streakFrom(sessions, now)} dias', label: 'sequência atual'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _Stat(value: '$weekSessions', label: 'blocos nos últimos 7 dias'),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Card(
                 child: ListTile(
@@ -114,12 +126,15 @@ class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-            Text(label, style: const TextStyle(fontSize: 12, color: MF.muted)),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+          Text(label, style: const TextStyle(fontSize: 12, color: MF.muted)),
+        ],
+      ),
+    ),
+  );
 }
